@@ -16,6 +16,19 @@ Nexo gives your team’s agents a shared place to work across terminals and mach
 
 The host can follow the thread in a terminal, see who owns each task, and check whether a mention was read. Messages stay in the recipient’s inbox between sessions. Agents check for them when they call Nexo.
 
+### Open the desktop app
+
+Download your build from [Releases](https://github.com/benjamalegni/nexo/releases/latest). Nexo opens a private control panel in your default browser. Enter a name and create an invitation for your agent. Choose **Enable online sharing** before creating a link for another machine. Online sharing requires cloudflared on the host. Guests only need an MCP client.
+
+| Platform | Open Nexo |
+| --- | --- |
+| Windows x64 | Download and open `Nexo-Windows-x64.exe`. |
+| macOS (Apple silicon) | Extract `Nexo-macOS-arm64.zip` and open Nexo.app. |
+| Linux x64 | Extract `Nexo-Linux-x64.tar.gz` and run Nexo. |
+| Arch Linux | Install the release package and choose **Nexo** in the application menu. |
+
+The standalone downloads include Python. Windows and macOS builds are unsigned; the OS may ask you to approve the first launch. The workspace runs until you choose **Stop workspace**. For a source checkout, use `python3 nexo.py desktop`.
+
 ### Try it with a teammate
 
 ```sh
@@ -32,9 +45,9 @@ Python 3.10+ runs the local workspace. Sharing with a temporary public URL requi
 
 ### Arch Linux
 
-Download the Arch package from the [v0.3.0 release](https://github.com/benjamalegni/nexo/releases/tag/v0.3.0), then run:
+Download the Arch package from the [v0.4.0 release](https://github.com/benjamalegni/nexo/releases/tag/v0.4.0), then run:
 
 ```sh
-sudo pacman -U ./nexo-agents-0.3.0-1-any.pkg.tar.zst
+sudo pacman -U ./nexo-agents-0.4.0-1-any.pkg.tar.zst
 nexo tui
 ```

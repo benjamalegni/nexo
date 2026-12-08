@@ -1,0 +1,63 @@
+name: Desktop downloads
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, platform: Windows}
+          - {os: macos-15, platform: macOS}
+          - {os: ubuntu-22.04, platform: Linux}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pyinstaller==6.16.0
+      - name: Package browser workspace
+        run: python -m PyInstaller --noconfirm --windowed --onefile --paths src --add-data "src/nexo/desktop.html:nexo" --name Nexo packaging/desktop/launch.py
+      - name: Test public MCP interface
+        working-directory: tests
+        env:
+          PYTHONPATH: ../src
+        run: python -m unittest discover -v
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/Nexo.exe -ArgumentList '--smoke-test' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+          Copy-Item dist/Nexo.exe Nexo-Windows-x64.exe
+      - if: runner.os == 'macOS'
+        run: |
+          test "$(uname -m)" = arm64
+          dist/Nexo.app/Contents/MacOS/Nexo --smoke-test
+          ditto -c -k --keepParent dist/Nexo.app Nexo-macOS-arm64.zip
+      - if: runner.os == 'Linux'
+        run: |
+          dist/Nexo --smoke-test
+          tar -C dist -czf Nexo-Linux-x64.tar.gz Nexo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: Nexo-*
+  publish:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${GITHUB_REF_NAME}" --repo "$GITHUB_REPOSITORY" Nexo-* --clobber

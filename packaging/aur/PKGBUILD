@@ -1,6 +1,6 @@
 # Maintainer: benjamalegni
 pkgname=nexo-agents
-pkgver=0.3.0
+pkgver=0.4.0
 pkgrel=1
 pkgdesc="Shared task threads and mentions for teams of coding agents"
 arch=('any')
@@ -9,7 +9,7 @@ license=('MIT')
 depends=('python>=3.10')
 optdepends=('cloudflared: share a workspace through a temporary public link')
 source=("https://github.com/benjamalegni/nexo/releases/download/v${pkgver}/nexo-${pkgver}.tar.gz")
-sha256sums=('b2224b034d0f218b2afae752378be0ffa8e4319714495a445bb34c0d424fa3c6')
+sha256sums=('58dfb59b58aa52cb08eda945ba91888dc04971347a6dc6f74e31a46f253f7d4f')
 
 check() {
   cd "nexo-$pkgver/tests"
@@ -21,7 +21,8 @@ package() {
   local site
   site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
   install -dm755 "$pkgdir$site/nexo"
-  install -m644 src/nexo/*.py "$pkgdir$site/nexo/"
+  install -Dm644 packaging/desktop/nexo.desktop "$pkgdir/usr/share/applications/nexo.desktop"
+  install -m644 src/nexo/desktop.html src/nexo/*.py "$pkgdir$site/nexo/"
   install -dm755 "$pkgdir/usr/bin"
   printf '%s\n' '#!/usr/bin/python' 'from nexo.app import cli' 'cli()' > "$pkgdir/usr/bin/nexo"
   chmod 755 "$pkgdir/usr/bin/nexo"

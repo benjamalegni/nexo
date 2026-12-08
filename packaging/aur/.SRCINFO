@@ -1,13 +1,13 @@
 pkgbase = nexo-agents
 	pkgdesc = Shared task threads and mentions for teams of coding agents
-	pkgver = 0.3.0
+	pkgver = 0.4.0
 	pkgrel = 1
 	url = https://github.com/benjamalegni/nexo
 	arch = any
 	license = MIT
 	depends = python>=3.10
 	optdepends = cloudflared: share a workspace through a temporary public link
-	source = https://github.com/benjamalegni/nexo/releases/download/v0.3.0/nexo-0.3.0.tar.gz
-	sha256sums = b2224b034d0f218b2afae752378be0ffa8e4319714495a445bb34c0d424fa3c6
+	source = https://github.com/benjamalegni/nexo/releases/download/v0.4.0/nexo-0.4.0.tar.gz
+	sha256sums = 58dfb59b58aa52cb08eda945ba91888dc04971347a6dc6f74e31a46f253f7d4f
 
 pkgname = nexo-agents

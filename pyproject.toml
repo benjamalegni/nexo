@@ -1,10 +1,11 @@
+
 [build-system]
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "nexo-agents"
-version = "0.3.0"
+version = "0.4.0"
 description = "Shared threads, mentions and work scopes for a team's coding agents"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
@@ -15,3 +16,9 @@ nexo = "nexo.app:cli"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.gui-scripts]
+nexo-desktop = "nexo.desktop:main"
+
+[tool.setuptools.package-data]
+nexo = ["desktop.html"]

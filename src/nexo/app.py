@@ -200,7 +200,7 @@ class Handler(BaseHTTPRequestHandler):
                 response = {"jsonrpc": "2.0", "id": msg["id"]}
                 if method == "initialize":
                     result = dict(protocolVersion="2025-06-18", capabilities={"tools": {}},
-                                  serverInfo=dict(name="nexo", version="0.3.0"),
+                                  serverInfo=dict(name="nexo", version="0.4.0"),
                                   instructions="Check inbox when unread_mentions is positive, acknowledge with ack and reply with mention. Read context before editing. Announce your scope with start. At each new stage, use note to share the file or test you are working on and the result.")
                 elif method == "tools/list":
                     schemas = [schema(name) for name in TOOLS]
@@ -292,7 +292,7 @@ def mcp():
             method = msg["method"]
             if method == "initialize":
                 result = dict(protocolVersion="2025-06-18", capabilities={"tools": {}},
-                              serverInfo=dict(name="nexo", version="0.3.0"))
+                              serverInfo=dict(name="nexo", version="0.4.0"))
             elif method == "tools/list":
                 result = {"tools": [schema(name) for name in TOOLS]}
             elif method == "tools/call":
@@ -338,6 +338,7 @@ def main():
     server.add_argument("--port", type=int, default=8765)
     subs.add_parser("invite").add_argument("name")
     subs.add_parser("mcp")
+    subs.add_parser("desktop", help="Open the workspace in your browser")
     panel = subs.add_parser("tui")
     panel.add_argument("project", nargs="?", default="team")
     public = os.environ.get("NEXO_PUBLIC_URL")
@@ -358,7 +359,10 @@ def main():
     cmd = args.pop("cmd")
     if cmd in ("serve", "invite", "link", "revoke", "tui"):
         init()
-    if cmd == "serve":
+    if cmd == "desktop":
+        from .desktop import main as desktop_main
+        desktop_main()
+    elif cmd == "serve":
         with ThreadingHTTPServer(("127.0.0.1", args["port"]), Handler) as server:
             server.serve_forever()
     elif cmd == "tui":

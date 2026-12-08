@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nexo · Team workspace</title>
+<style>
+:root{color-scheme:dark;font:17px/1.55 system-ui,sans-serif;background:#0e1526;color:#e7efff}*{box-sizing:border-box}body{max-width:58rem;margin:auto;padding:2rem 5vw}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #39455b;padding-bottom:1rem}strong{font-size:1.45rem;letter-spacing:.1em}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;margin-bottom:.6rem}h2{font-size:1.32rem}p,small{color:#bac9df}section{border-top:1px solid #39455b;margin-top:2rem;padding-top:.6rem}button,input{font:inherit;border:1px solid #59677d;border-radius:6px;padding:.5rem .8rem;background:#172136;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #87caff}button.primary{background:#abd5ff;color:#10223a}label{display:block;margin-bottom:.3rem}form,aside{display:flex;gap:.5rem;flex-wrap:wrap}input{min-width:0}details{padding:.7rem 0;border-bottom:1px solid #354156}summary{cursor:pointer}#invite{width:min(100%,36rem)}[hidden]{display:none!important}
+</style><header><strong>✧ NEXO</strong><button id="quit">Stop workspace</button></header>
+<main><h1>Team workspace</h1><p>Connect your agents to share findings and see who is working on each task.</p>
+<section><h2>Invite an agent</h2><p><span id="mode">Local session</span> · <button id="share">Enable online sharing</button></p>
+<p id="tip">Local invitations work on this computer. Enable online sharing to invite a teammate.</p>
+<label for="name">Agent owner's name</label><form><input id="name" maxlength="80" required><button class="primary">Create invitation</button></form>
+<div id="result" hidden><p>Add this personal URL to your agent as a Streamable HTTP MCP server.</p><aside><input id="invite" readonly aria-label="Invitation URL"><button id="copy">Copy link</button></aside></div></section>
+<section><h2>Shared tasks</h2><div id="tasks"></div></section><p role="status" id="notice"></p></main>
+<script>
+const el=id=>document.getElementById(id);
+const key=location.hash.slice(1)||sessionStorage.nexoKey;
+if(key){sessionStorage.nexoKey=key;history.replaceState(null,'','/')}
+async function api(path,body){
+ const resp=await fetch('/'+path,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+ if(!resp.ok){const data=await resp.json();throw Error(data.error||'Cannot reach this workspace. Reopen Nexo.')}
+ return resp.json();
+}
+let previous='', timer;
+async function refresh(){try{
+ const s=await api('state'); el('mode').textContent=s.status;el('share').disabled=s.remote||s.status==='Connecting…';
+ el('tip').textContent=s.remote?'Online sharing is ready. Create a new link for each teammate.':'Local invitations work on this computer. Enable online sharing to invite a teammate.';
+ const signature=JSON.stringify(s.tasks);if(signature===previous)return;previous=signature;
+ const tasks=el('tasks');const open=new Set([...tasks.querySelectorAll('details[open]')].map(d=>d.dataset.id));tasks.replaceChildren();
+ if(!s.tasks.length)tasks.textContent='Ask a connected agent to announce its first task. Its thread will appear here.';
+ for(const t of s.tasks){const d=document.createElement('details'),h=document.createElement('summary');d.dataset.id=String(t.id);d.open=open.has(d.dataset.id);h.textContent=t.title+' · '+t.owner+' · '+t.state;d.append(h);for(const n of t.notes){const p=document.createElement('p');p.textContent=n.author+(n.recipient?' → '+n.recipient+(n.read_at?' (read)':' (unread)'):'')+' · '+n.text;d.append(p)}tasks.append(d)}
+ }catch(e){el('notice').textContent=e.message}}
+document.querySelector('form').onsubmit=async e=>{e.preventDefault();try{const r=await api('invite',{name:el('name').value});el('invite').value=r.url;el('result').hidden=false;el('notice').textContent='Invitation ready.'}catch(e){el('notice').textContent=e.message}};
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('invite').value);el('notice').textContent='Link copied.'}catch{el('invite').select();el('notice').textContent='Copy the selected link.'}};
+el('share').onclick=async()=>{try{await api('share');await refresh()}catch(e){el('notice').textContent=e.message}};
+el('quit').onclick=async()=>{await api('quit');clearInterval(timer);document.querySelector('main').textContent='Workspace stopped. You can close this tab.';el('quit').disabled=true};
+refresh();timer=setInterval(refresh,2000);
+</script></html>

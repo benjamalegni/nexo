@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nexo
+Comment=Share context and tasks between coding agents
+Exec=nexo desktop
+Icon=network-workgroup
+Terminal=false
+Categories=Development;Network;

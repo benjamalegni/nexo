@@ -1,5 +1,7 @@
 """Keep a temporary tunnel open while the TUI is running."""
 import json
+import os
+import sys
 import queue
 import re
 import subprocess
@@ -12,8 +14,9 @@ from urllib.request import urlopen
 @contextmanager
 def quick_tunnel(port):
     process = subprocess.Popen(
-        ["cloudflared", "tunnel", "--config", "/dev/null", "--url", f"http://127.0.0.1:{port}"],
+        ["cloudflared", "tunnel", "--config", os.devnull, "--url", f"http://127.0.0.1:{port}"],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     ready = queue.Queue()
 
@@ -26,7 +29,8 @@ def quick_tunnel(port):
 
     threading.Thread(target=monitor, daemon=True).start()
     try:
-        print("Opening temporary HTTPS tunnel…", flush=True)
+        if sys.stdout:
+            print("Opening temporary HTTPS tunnel…", flush=True)
         try:
             address = ready.get(timeout=45)
         except queue.Empty:
