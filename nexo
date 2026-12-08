@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Open Nexo with a larger Omarchy font.
+set -eu
+cd -- "$(dirname -- "$0")"
+family=$(omarchy font current)
+exec foot --title=Nexo --app-id=nexo --font="${family}:size=15" python3 nexo.py tui "$@"

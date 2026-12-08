@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexo-agents"
+version = "0.3.0"
+description = "Shared threads, mentions and work scopes for a team's coding agents"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+readme = "README.md"
+
+[project.scripts]
+nexo = "nexo.app:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]

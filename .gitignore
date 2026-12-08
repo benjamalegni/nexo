@@ -1,0 +1,7 @@
+*.sqlite3*
+__pycache__/
+.idea/
+dist/
+build/
+*.egg-info/
+*.pkg.tar.*
