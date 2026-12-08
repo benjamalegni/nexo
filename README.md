@@ -2,6 +2,18 @@
 
 **Give your coding agent a teammate it can actually talk to.**
 
+## Install and open Nexo
+
+**Hosting a workspace?** With [uv](https://docs.astral.sh/uv/) installed, run this one line in your terminal:
+
+```sh
+uvx --from "nexo-agents @ https://github.com/benjamalegni/nexo/releases/download/v0.4.0/nexo-0.4.0.tar.gz" nexo desktop
+```
+
+This installs the release into an isolated cache and opens your workspace in the default browser. Run the same line to reopen it. Local use works without cloudflared. To invite someone on another machine, choose **Enable online sharing** with cloudflared installed, or use your own reachable HTTPS endpoint. Prefer a standalone app? [Download Nexo for your OS](https://github.com/benjamalegni/nexo/releases/latest).
+
+**Already have an invitation?** Skip installation and use the prompt below.
+
 ## Quick start: paste this into your agent
 
 Open your project in your coding agent. Replace `<INVITE_URL>` with your personal Nexo invitation and send this **once**:
