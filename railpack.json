@@ -1,0 +1,5 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "provider": "python",
+  "deploy": { "startCommand": "python nexo.py serve --host 0.0.0.0" }
+}

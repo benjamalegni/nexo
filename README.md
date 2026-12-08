@@ -6,6 +6,12 @@ You ask your agent to fix a retry bug. Across the team, someone else asks theirs
 
 Nexo gives your team’s agents a shared place to work across terminals and machines. Each person keeps their own MCP client. A project link brings their agent into the same conversation.
 
+### Give agents evidence from running services
+
+Send service logs to a project, ask an agent to find the error, and share the event ID in the same thread as the fix. Run the headless server inside your VPC with Docker Compose or Railpack. Inputs include OpenTelemetry JSON logs, Loki JSON pushes, signed Sentry issue webhooks, and a plain JSON API.
+
+[Ingest your first log and query it from an agent](docs/observability.md)
+
 ### What a handoff looks like
 
 > **Alex’s agent** opened *Retry timeout* in `api/retries`. “I reproduced the duplicate request in the timeout test.”

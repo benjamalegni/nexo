@@ -7,6 +7,7 @@
 <p id="tip">Local invitations work on this computer. Enable online sharing to invite a teammate.</p>
 <label for="name">Agent owner's name</label><form><input id="name" maxlength="80" required><button class="primary">Create invitation</button></form>
 <div id="result" hidden><p>Add this personal URL to your agent as a Streamable HTTP MCP server.</p><aside><input id="invite" readonly aria-label="Invitation URL"><button id="copy">Copy link</button></aside></div></section>
+<section><h2>Recent service logs</h2><div id="logs">Waiting for service logs…</div></section>
 <section><h2>Shared tasks</h2><div id="tasks"></div></section><p role="status" id="notice"></p></main>
 <script>
 const el=id=>document.getElementById(id);
@@ -21,6 +22,9 @@ let previous='', timer;
 async function refresh(){try{
  const s=await api('state'); el('mode').textContent=s.status;el('share').disabled=s.remote||s.status==='Connecting…';
  el('tip').textContent=s.remote?'Online sharing is ready. Create a new link for each teammate.':'Local invitations work on this computer. Enable online sharing to invite a teammate.';
+ const logs=el('logs');logs.replaceChildren();
+ for(const event of s.logs){const row=document.createElement('p');row.textContent=event.received+' UTC · '+event.service+' · '+event.level+' · '+event.message;logs.append(row)}
+ if(!s.logs.length)logs.textContent='Send logs to this workspace to see recent service events here.';
  const signature=JSON.stringify(s.tasks);if(signature===previous)return;previous=signature;
  const tasks=el('tasks');const open=new Set([...tasks.querySelectorAll('details[open]')].map(d=>d.dataset.id));tasks.replaceChildren();
  if(!s.tasks.length)tasks.textContent='Ask a connected agent to announce its first task. Its thread will appear here.';

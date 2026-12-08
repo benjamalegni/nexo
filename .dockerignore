@@ -1,0 +1,11 @@
+*
+!src/
+!src/nexo/
+!src/nexo/*.py
+!src/nexo/*.html
+!nexo.py
+!pyproject.toml
+!README.md
+!LICENSE
+**/__pycache__
+**/*.pyc

@@ -48,8 +48,9 @@ class Workspace:
     def state(self):
         with closing(app.connect()) as db:
             tasks = app.run(db, "", "context", {"project": "team"}, monitor_read=True)["tasks"]
+            events = app.logs.search(db, "team", "*")["events"][:10]
         with self.lock:
-            return {"tasks": tasks, "status": self.status, "remote": self.base != self.local_url}
+            return {"logs": events, "tasks": tasks, "status": self.status, "remote": self.base != self.local_url}
 
 
 class Control(BaseHTTPRequestHandler):
